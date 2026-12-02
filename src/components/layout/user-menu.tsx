@@ -1,32 +1,58 @@
+"use client";
+import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { Bookmark, LogOut, Settings, Shield, User } from "lucide-react";
 import { logoutAction } from "@/actions/auth";
-import type { Profile } from "@/types/database";
-import type { Dict } from "@/lib/i18n/config";
 import { Avatar } from "@/components/ui/avatar";
+import type { Dict } from "@/lib/i18n/config";
+import type { Profile } from "@/types/database";
 
+/** Dropdown that closes on outside tap, Escape, and after choosing an item. */
 export function UserMenu({ profile, t }: { profile: Profile; t: Dict }) {
-  const item = "flex w-full items-center gap-2.5 rounded-lg px-3 py-2 text-sm font-semibold hover:bg-soft";
+  const [open, setOpen] = useState(false);
+  const root = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    if (!open) return;
+    const onPointer = (e: PointerEvent) => {
+      if (root.current && !root.current.contains(e.target as Node)) setOpen(false);
+    };
+    const onKey = (e: KeyboardEvent) => e.key === "Escape" && setOpen(false);
+    document.addEventListener("pointerdown", onPointer);
+    document.addEventListener("keydown", onKey);
+    return () => {
+      document.removeEventListener("pointerdown", onPointer);
+      document.removeEventListener("keydown", onKey);
+    };
+  }, [open]);
+
+  const item = "flex w-full items-center gap-2.5 rounded-lg px-3 py-2.5 text-sm font-semibold hover:bg-soft";
+  const close = () => setOpen(false);
   return (
-    <details className="group relative">
-      <summary
-        className="flex size-10 cursor-pointer list-none items-center justify-center rounded-xl border-2 border-ink bg-card shadow-pop-sm [&::-webkit-details-marker]:hidden"
+    <div ref={root} className="relative">
+      <button
+        onClick={() => setOpen((o) => !o)}
+        aria-haspopup="menu"
+        aria-expanded={open}
         aria-label={profile.display_name || profile.username}
+        className="flex size-10 items-center justify-center rounded-xl border-2 border-ink bg-card shadow-pop-sm"
       >
         <Avatar profile={profile} size={32} />
-      </summary>
-      <div className="sticker absolute right-0 top-12 z-50 w-56 p-1.5">
-        <div className="truncate px-3 py-2 text-xs font-bold text-muted">@{profile.username}</div>
-        <Link href={`/profile/${profile.username}`} className={item}><User className="size-4" />{t.nav.profile}</Link>
-        <Link href="/saved" className={item}><Bookmark className="size-4" />{t.nav.saved}</Link>
-        <Link href="/settings" className={item}><Settings className="size-4" />{t.nav.settings}</Link>
-        {(profile.role === "admin" || profile.role === "moderator") && (
-          <Link href="/admin" className={item}><Shield className="size-4" />{t.nav.admin}</Link>
-        )}
-        <form action={logoutAction}>
-          <button className={item + " text-coral"}><LogOut className="size-4" />{t.nav.logout}</button>
-        </form>
-      </div>
-    </details>
+      </button>
+      {open && (
+        <div role="menu" className="sticker pop-in absolute right-0 top-12 z-50 w-56 p-1.5">
+          <div className="truncate px-3 py-2 text-xs font-bold text-muted">@{profile.username}</div>
+          <Link role="menuitem" onClick={close} href={`/profile/${profile.username}`} className={item}><User className="size-4" />{t.nav.profile}</Link>
+          <Link role="menuitem" onClick={close} href="/saved" className={item}><Bookmark className="size-4" />{t.nav.saved}</Link>
+          <Link role="menuitem" onClick={close} href="/settings" className={item}><Settings className="size-4" />{t.nav.settings}</Link>
+          {(profile.role === "admin" || profile.role === "moderator") && (
+            <Link role="menuitem" onClick={close} href="/admin" className={item}><Shield className="size-4" />{t.nav.admin}</Link>
+          )}
+          <form action={logoutAction}>
+            <button role="menuitem" className={item + " text-coral"}><LogOut className="size-4" />{t.nav.logout}</button>
+          </form>
+        </div>
+      )}
+    </div>
   );
 }
