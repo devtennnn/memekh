@@ -337,6 +337,43 @@ describe("follows", () => {
   });
 });
 
+describe("notifications", () => {
+  const owner = "00000000-0000-0000-0000-0000000000a1", fan = "00000000-0000-0000-0000-0000000000a2";
+  let meme: string;
+  beforeAll(async () => {
+    await root(`insert into auth.users (id, raw_user_meta_data) values ($1,'{"username":"notif_owner"}'), ($2,'{"username":"notif_fan"}')`, [owner, fan]);
+    meme = await newMeme(owner, "notify-me");
+  });
+  it("is created by triggers for follow, comment and reaction (and never for yourself)", async () => {
+    await as(fan, `insert into follows (follower_id, followee_id) values ($1,$2)`, [fan, owner]);
+    await as(fan, `insert into comments (user_id, meme_id, content) values ($1,$2,'so funny')`, [fan, meme]);
+    await as(fan, `insert into reactions (user_id, meme_id, reaction_type) values ($1,$2,'laugh')`, [fan, meme]);
+    await as(owner, `insert into comments (user_id, meme_id, content) values ($1,$2,'thanks')`, [owner, meme]); // self → none
+    const rows = await as<{ type: string; detail: string | null }>(owner, `select type, detail from notifications order by type`);
+    expect(rows.map((r) => r.type).sort()).toEqual(["comment", "follow", "reaction"]);
+    expect(rows.find((r) => r.type === "reaction")?.detail).toBe("laugh");
+  });
+  it("de-duplicates repeated reaction toggles", async () => {
+    await as(fan, `delete from reactions where user_id=$1`, [fan]);
+    await as(fan, `insert into reactions (user_id, meme_id, reaction_type) values ($1,$2,'laugh')`, [fan, meme]);
+    expect(await as(owner, `select 1 from notifications where type='reaction'`)).toHaveLength(1);
+  });
+  it("is private, cannot be forged, and only read_at can change", async () => {
+    expect(await as(fan, `select * from notifications`)).toHaveLength(0);
+    expect(await fails(fan, `insert into notifications (user_id, actor_id, type) values ($1,$2,'follow')`, [owner, fan])).toBeTruthy();
+    expect(await fails(owner, `update notifications set type='follow', actor_id=$1`, [ids.bob])).toBeTruthy();
+    expect(await as(owner, `update notifications set read_at = now() where read_at is null returning id`)).toHaveLength(3);
+    expect(await as(fan, `update notifications set read_at = null returning id`)).toHaveLength(0);
+    expect(await as(fan, `delete from notifications returning id`)).toHaveLength(0);
+    expect(await as(owner, `delete from notifications returning id`)).toHaveLength(3);
+  });
+  it("disappears with the meme / account", async () => {
+    await as(fan, `insert into comments (user_id, meme_id, content) values ($1,$2,'again')`, [fan, meme]);
+    await as(fan, `select delete_my_account()`);
+    expect((await root(`select 1 from notifications where actor_id=$1`, [fan])).rows).toHaveLength(0);
+  });
+});
+
 describe("account deletion", () => {
   it("deletes only the caller, cascading their content", async () => {
     const eve = "00000000-0000-0000-0000-00000000000e";

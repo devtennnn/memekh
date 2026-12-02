@@ -45,7 +45,7 @@ Useful scripts
 
 1. Create a project at <https://supabase.com> (free plan). Region: **Singapore** is closest to Cambodia.
 2. **SQL**: open *SQL Editor* and run, in order, the files in `supabase/migrations/`:
-   `0001_schema.sql` → `0002_functions.sql` → `0003_rls.sql` → `0004_storage.sql` → `0005_delete_account.sql` → `0006_follows.sql`, then `supabase/seed.sql`.
+   `0001_schema.sql` → `0002_functions.sql` → `0003_rls.sql` → `0004_storage.sql` → `0005_delete_account.sql` → `0006_follows.sql` → `0007_notifications.sql`, then `supabase/seed.sql`.
    **Shortcut:** paste the single file `supabase/setup.sql` (all of the above in the right order) into a *fresh* project. If you see `relation ... does not exist`, a migration was skipped: run them in order, not `seed.sql` alone.
    (Or with the CLI: `supabase link --project-ref <ref> && supabase db push`, then run `seed.sql`.)
 3. **API keys**: *Project Settings → API*. Copy **Project URL** and the **publishable** (or legacy `anon`) key into `.env.local`:

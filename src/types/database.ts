@@ -119,3 +119,15 @@ export interface TopCreator {
   meme_count: number;
   reaction_count: number;
 }
+
+export type NotificationType = "follow" | "comment" | "reaction";
+export interface NotificationRow {
+  id: string;
+  type: NotificationType;
+  detail: string | null;
+  meme_id: string | null;
+  created_at: string;
+  read_at: string | null;
+  actor: { username: string; display_name: string; avatar_url: string | null } | null;
+  meme: { id: string; title: string; thumbnail_url: string | null; image_url: string } | null;
+}

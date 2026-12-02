@@ -1,5 +1,6 @@
 import Link from "next/link";
-import { PlusCircle } from "lucide-react";
+import { Bell, PlusCircle } from "lucide-react";
+import { getUnreadCount } from "@/lib/services/notifications";
 import { Logo } from "./logo";
 import { ThemeToggle } from "./theme-toggle";
 import { LangSwitcher } from "./lang-switcher";
@@ -13,6 +14,7 @@ import { cn } from "@/lib/utils";
 
 export async function Navbar() {
   const [{ profile }, { t }] = await Promise.all([getSession(), getI18n()]);
+  const unread = profile ? await getUnreadCount(profile.id) : 0;
   return (
     <>
       <header className="sticky top-0 z-40 border-b-2 border-ink bg-background/90 backdrop-blur">
@@ -29,7 +31,13 @@ export async function Navbar() {
               {t.nav.create}
             </Link>
             {profile ? (
-              <UserMenu profile={profile} t={t} />
+              <>
+                <Link href="/notifications" aria-label={`${t.nav.notifications}${unread ? ` (${unread})` : ""}`} className="relative hidden size-10 items-center justify-center rounded-xl border-2 border-ink bg-card shadow-pop-sm hover:bg-soft md:inline-flex">
+                  <Bell className="size-5" />
+                  {unread > 0 && <span className="absolute -right-1.5 -top-1.5 flex min-w-5 items-center justify-center rounded-full border-2 border-ink bg-coral px-1 text-[10px] font-black text-charcoal">{unread > 99 ? "99+" : unread}</span>}
+                </Link>
+                <UserMenu profile={profile} t={t} unread={unread} />
+              </>
             ) : (
               <div className="hidden items-center gap-2 md:flex">
                 <Link href="/login" className={buttonVariants({ variant: "ghost", size: "sm" })}>{t.nav.login}</Link>
