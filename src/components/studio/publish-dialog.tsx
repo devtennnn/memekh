@@ -9,6 +9,7 @@ import { useToast } from "@/components/providers/toast-provider";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { Input, Label, Select } from "@/components/ui/input";
 import { Modal } from "@/components/ui/modal";
+import { Confetti } from "@/components/ui/confetti";
 import { errorMessage } from "@/lib/error-message";
 import { createClient } from "@/lib/supabase/client";
 import type { Category } from "@/types/database";
@@ -25,6 +26,7 @@ export function PublishDialog({
   const [category, setCategory] = useState("");
   const [language, setLanguage] = useState<"km" | "en">(lang);
   const [busy, setBusy] = useState(false);
+  const [party, setParty] = useState(false);
 
   async function submit(e: React.FormEvent) {
     e.preventDefault();
@@ -51,7 +53,8 @@ export function PublishDialog({
         return;
       }
       toast(t.studio.published);
-      router.push(`/meme/${r.data!.id}`);
+      setParty(true);
+      setTimeout(() => router.push(`/meme/${r.data!.id}`), 1100);
     } catch {
       toast(t.studio.uploadFailed, "error");
     } finally {
@@ -60,6 +63,8 @@ export function PublishDialog({
   }
 
   return (
+    <>
+    {party && <Confetti />}
     <Modal open={open} onClose={onClose} title={t.studio.publishTitle}>
       {!configured ? (
         <p className="text-sm font-semibold">{t.common.notConfigured}</p>
@@ -95,5 +100,6 @@ export function PublishDialog({
         </form>
       )}
     </Modal>
+    </>
   );
 }

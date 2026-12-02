@@ -1,11 +1,12 @@
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
+import { Lotus } from "@/components/ui/ornaments";
 
 export function SectionHeader({ title, sub, href, linkLabel }: { title: string; sub?: string; href?: string; linkLabel?: string }) {
   return (
     <div className="mb-5 flex items-end justify-between gap-4">
       <div>
-        <h2 className="text-2xl font-black tracking-tight sm:text-3xl">{title}</h2>
+        <h2 className="flex items-center gap-2.5 text-2xl font-black tracking-tight sm:text-3xl"><Lotus />{title}</h2>
         {sub && <p className="mt-1 text-sm text-muted sm:text-base">{sub}</p>}
       </div>
       {href && (

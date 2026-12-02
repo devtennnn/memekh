@@ -25,7 +25,9 @@ export async function MemeGrid({
   return (
     <div className="grid grid-cols-2 gap-3 sm:gap-6 md:grid-cols-3 lg:grid-cols-4">
       {memes.map((m, i) => (
-        <MemeCard key={m.id} meme={m} t={t} lang={lang} priority={i < priorityCount} />
+        <div key={m.id} className="reveal h-full [&>article]:h-full" style={{ ["--i" as string]: i }}>
+          <MemeCard meme={m} t={t} lang={lang} priority={i < priorityCount} />
+        </div>
       ))}
     </div>
   );

@@ -99,17 +99,17 @@ export function MemeActions({ memeId, title, likes, laughs, liked, laughed, save
   return (
     <div className="flex flex-wrap items-center gap-2.5">
       <Button variant="outline" aria-pressed={state.liked} onClick={() => react("like")} className={pill(state.liked, "!bg-lime")}>
-        <ThumbsUp className={cn("size-5", state.liked && "fill-current")} />
+        <ThumbsUp key={String(state.liked)} className={cn("size-5", state.liked && "burst fill-current")} />
         <span>{t.memes.like}</span>
         <span className="tabular-nums">{compactNumber(state.likes, lang)}</span>
       </Button>
       <Button variant="outline" aria-pressed={state.laughed} onClick={() => react("laugh")} className={pill(state.laughed, "!bg-coral")}>
-        <Laugh className="size-5" />
+        <Laugh key={String(state.laughed)} className={cn("size-5", state.laughed && "burst")} />
         <span>{t.memes.laugh}</span>
         <span className="tabular-nums">{compactNumber(state.laughs, lang)}</span>
       </Button>
       <Button variant="outline" aria-pressed={state.saved} onClick={save} className={pill(state.saved, "!bg-purple !text-white")}>
-        <Bookmark className={cn("size-5", state.saved && "fill-current")} />
+        <Bookmark key={String(state.saved)} className={cn("size-5", state.saved && "burst fill-current")} />
         <span>{state.saved ? t.memes.saved : t.memes.save}</span>
       </Button>
       <Button variant="outline" onClick={share} className="h-11 gap-2 rounded-2xl px-4">

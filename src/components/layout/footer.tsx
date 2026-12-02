@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { KbachDivider } from "@/components/ui/ornaments";
 import { Logo } from "./logo";
 import { getI18n } from "@/lib/i18n/server";
 
@@ -8,6 +9,7 @@ export async function Footer() {
   const a = "text-muted transition-colors hover:text-foreground hover:underline";
   return (
     <footer className="mt-20 border-t-2 border-ink bg-charcoal text-cream">
+      <KbachDivider className="pt-1 text-lime/80" />
       <div className="mx-auto grid max-w-7xl gap-10 px-4 py-12 sm:px-6 md:grid-cols-[1.5fr_1fr_1fr_1fr]">
         <div className="space-y-3">
           <div className="[&_span]:!text-cream"><Logo /></div>
