@@ -104,7 +104,7 @@ export function BattleForm({ battle }: { battle?: Battle }) {
     status: (battle?.status ?? "draft") as "draft" | "active" | "ended",
   }));
   return (
-    <form className="grid gap-3 sm:grid-cols-2" onSubmit={(e) => { e.preventDefault(); run(() => saveBattle(v, battle?.id)); }}>
+    <form className="grid gap-3 sm:grid-cols-2" onSubmit={(e) => { e.preventDefault(); run(() => saveBattle({ ...v, startAt: new Date(v.startAt).toISOString(), endAt: new Date(v.endAt).toISOString() }, battle?.id)); }}>
       <div className="sm:col-span-2"><Label>{t.admin.battleTitle}</Label><Input value={v.title} required maxLength={100} onChange={(e) => setV({ ...v, title: e.target.value })} /></div>
       <div className="sm:col-span-2"><Label>{t.admin.description}</Label><Textarea value={v.description} maxLength={500} onChange={(e) => setV({ ...v, description: e.target.value })} /></div>
       <div><Label>{t.admin.startAt}</Label><Input type="datetime-local" value={v.startAt} required onChange={(e) => setV({ ...v, startAt: e.target.value })} /></div>

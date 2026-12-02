@@ -112,6 +112,7 @@ export async function saveBattle(input: unknown, id?: string): Promise<ActionRes
   const row = {
     title: parsed.data.title,
     description: parsed.data.description,
+    // the client sends absolute ISO instants (browser time zone already applied)
     start_at: new Date(parsed.data.startAt).toISOString(),
     end_at: new Date(parsed.data.endAt).toISOString(),
     status: parsed.data.status,

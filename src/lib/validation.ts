@@ -67,8 +67,8 @@ export const battleSchema = z
   .object({
     title: z.string().trim().min(1).max(100),
     description: z.string().trim().max(500).optional().default(""),
-    startAt: z.string().min(8),
-    endAt: z.string().min(8),
+    startAt: z.iso.datetime(),
+    endAt: z.iso.datetime(),
     status: z.enum(["draft", "active", "ended"]),
   })
   .refine((v) => new Date(v.endAt) > new Date(v.startAt), { path: ["endAt"], message: "range" });
