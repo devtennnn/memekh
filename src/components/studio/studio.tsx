@@ -13,7 +13,7 @@ import { CanvasStage } from "./canvas-stage";
 import { TemplatePanel } from "./template-panel";
 import { TextPanel } from "./text-panel";
 import { PublishDialog, type PublishBlobs } from "./publish-dialog";
-import { ensureFonts } from "@/lib/editor/fonts";
+import { ensureFonts, wmFonts } from "@/lib/editor/fonts";
 import { useHistory } from "@/lib/editor/history";
 import { ImageLoadError, loadImageFromFile, loadImageFromUrl } from "@/lib/editor/image";
 import { canvasToBlob, renderMeme } from "@/lib/editor/render";
@@ -46,6 +46,7 @@ export function Studio({
   const [activeUrl, setActiveUrl] = useState<string | null>(null);
   const [loading, setLoading] = useState<"image" | "export" | null>(templates.length ? "image" : null);
   const [zoom, setZoom] = useState(1);
+  const [watermark, setWatermark] = useState(true);
   const [panel, setPanel] = useState<Panel>("templates");
   const [confirmReset, setConfirmReset] = useState(false);
   const [publishOpen, setPublishOpen] = useState(false);
@@ -134,12 +135,12 @@ export function Studio({
   /* ───────── export ───────── */
   const renderBlob = useCallback(async (type: string, quality?: number, maxEdge?: number): Promise<Blob> => {
     if (!image) throw new Error("no image");
-    await ensureFonts(layers); // Khmer + web fonts MUST be ready or the canvas silently falls back
+    await ensureFonts(wmFonts(layers, watermark)); // Khmer + web fonts MUST be ready or the canvas silently falls back
     const canvas = document.createElement("canvas");
     const scale = maxEdge ? Math.min(1, maxEdge / Math.max(image.width, image.height)) : 1;
-    renderMeme(canvas, image, layers, { scale }); // no selectedId → no editor chrome in the export
+    renderMeme(canvas, image, layers, { scale, watermark }); // no selectedId → no editor chrome in the export
     return canvasToBlob(canvas, type, quality);
-  }, [image, layers]);
+  }, [image, layers, watermark]);
 
   const fileName = () => `memekh-${image?.name ?? "meme"}-${Date.now().toString(36)}.png`;
 
@@ -217,7 +218,7 @@ export function Studio({
         <div className="relative">
           {image ? (
             <CanvasStage
-              image={image} layers={layers} selectedId={selectedId} zoom={zoom} label={`${t.studio.title}: ${t.studio.dragHint}`}
+              image={image} layers={layers} selectedId={selectedId} zoom={zoom} watermark={watermark} label={`${t.studio.title}: ${t.studio.dragHint}`}
               onSelect={(id) => { setSelectedId(id); if (id) setPanel((p) => (p === "templates" ? "text" : p)); }}
               onDragStart={hist.begin}
               onDrag={(id, x, y) => hist.live(layers.map((l) => (l.id === id ? { ...l, x, y } : l)))}
@@ -235,6 +236,10 @@ export function Studio({
           )}
         </div>
         <p className="text-center text-xs text-muted">{t.studio.dragHint}</p>
+        <label className="flex cursor-pointer items-center justify-center gap-2.5 text-sm font-semibold">
+          <input type="checkbox" checked={watermark} onChange={(e) => setWatermark(e.target.checked)} className="size-5 accent-[var(--primary)]" />
+          {t.studio.watermark}
+        </label>
 
         <div className="flex flex-wrap gap-2.5">
           <Button variant="accent" size="lg" onClick={download} disabled={!image || busy} className="flex-1 sm:flex-none"><Download className="size-5" />{t.studio.downloadPng}</Button>

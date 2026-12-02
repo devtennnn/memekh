@@ -1,12 +1,13 @@
 "use client";
 import { useOptimistic, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
-import { Bookmark, Flag, Laugh, Share2, ThumbsUp, Trash2 } from "lucide-react";
+import { Bookmark, Flag, Laugh, ThumbsUp, Trash2 } from "lucide-react";
 import { toggleReaction, toggleSave, reportMeme, deleteOwnMeme } from "@/actions/community";
 import { useI18n } from "@/components/providers/i18n-provider";
 import { useToast } from "@/components/providers/toast-provider";
 import { Button } from "@/components/ui/button";
 import { Modal } from "@/components/ui/modal";
+import { ShareMenu } from "@/components/memes/share-menu";
 import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 import { Label, Select, Textarea } from "@/components/ui/input";
 import { errorMessage } from "@/lib/error-message";
@@ -67,16 +68,6 @@ export function MemeActions({ memeId, title, likes, laughs, liked, laughed, save
       router.refresh();
     });
   }
-  async function share() {
-    const url = `${location.origin}/meme/${memeId}`;
-    try {
-      if (navigator.share) await navigator.share({ title, url });
-      else {
-        await navigator.clipboard.writeText(url);
-        toast(t.memes.linkCopied);
-      }
-    } catch { /* user cancelled */ }
-  }
   async function submitReport() {
     setBusy(true);
     const r = await reportMeme({ memeId, reason, details });
@@ -112,10 +103,7 @@ export function MemeActions({ memeId, title, likes, laughs, liked, laughed, save
         <Bookmark key={String(state.saved)} className={cn("size-5", state.saved && "burst fill-current")} />
         <span>{state.saved ? t.memes.saved : t.memes.save}</span>
       </Button>
-      <Button variant="outline" onClick={share} className="h-11 gap-2 rounded-2xl px-4">
-        <Share2 className="size-5" />
-        <span>{t.memes.share}</span>
-      </Button>
+      <ShareMenu memeId={memeId} title={title} />
       {!isDemo && (
         <Button variant="ghost" onClick={() => (authed ? setReportOpen(true) : needLogin())} className="h-11 gap-2 rounded-2xl px-3 text-muted">
           <Flag className="size-5" />

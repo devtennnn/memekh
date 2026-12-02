@@ -1,6 +1,6 @@
 "use client";
 import { useEffect, useRef } from "react";
-import { ensureFonts } from "@/lib/editor/fonts";
+import { ensureFonts, wmFonts } from "@/lib/editor/fonts";
 import { renderMeme } from "@/lib/editor/render";
 import type { EditorImage, HitBox, TextLayer } from "@/lib/editor/types";
 
@@ -9,6 +9,7 @@ interface Props {
   layers: TextLayer[];
   selectedId: string | null;
   zoom: number;
+  watermark: boolean;
   label: string;
   onSelect: (id: string | null) => void;
   onDragStart: () => void;
@@ -18,7 +19,7 @@ interface Props {
 }
 
 /** Live preview canvas. Draw → hit-boxes → pointer drag. Layers are in 0..1 fractions so dragging is resolution independent. */
-export function CanvasStage({ image, layers, selectedId, zoom, label, onSelect, onDragStart, onDrag, onNudge, onDeleteSelected }: Props) {
+export function CanvasStage({ image, layers, selectedId, zoom, watermark, label, onSelect, onDragStart, onDrag, onNudge, onDeleteSelected }: Props) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const boxes = useRef<HitBox[]>([]);
   const drag = useRef<{ id: string; cx: number; cy: number; ox: number; oy: number; moved: boolean } | null>(null);
@@ -29,12 +30,12 @@ export function CanvasStage({ image, layers, selectedId, zoom, label, onSelect, 
   useEffect(() => {
     const c = canvasRef.current;
     if (!c) return;
-    const draw = () => { boxes.current = renderMeme(c, image, layers, { selectedId }); };
+    const draw = () => { boxes.current = renderMeme(c, image, layers, { selectedId, watermark }); };
     draw();
     let alive = true;
-    ensureFonts(layers).then(() => alive && draw());
+    ensureFonts(wmFonts(layers, watermark)).then(() => alive && draw());
     return () => { alive = false; };
-  }, [image, layers, selectedId, fontSig]);
+  }, [image, layers, selectedId, fontSig, watermark]);
 
   function toCanvas(e: React.PointerEvent) {
     const c = canvasRef.current!;

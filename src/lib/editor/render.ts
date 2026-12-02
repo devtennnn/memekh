@@ -17,6 +17,28 @@ function layout(ctx: CanvasRenderingContext2D, W: number, H: number, layer: Text
   return { layer, lines, px, boxW, lineH, totalH, left: layer.x * W - boxW / 2, top: layer.y * H - totalH / 2 };
 }
 
+/** Small "MEMEKH" brand pill, bottom-right. Scales with the image; never part of the hit boxes. */
+function drawWatermark(ctx: CanvasRenderingContext2D, W: number, H: number) {
+  const px = Math.max(13, W * 0.026);
+  ctx.save();
+  ctx.font = `800 ${px}px "Inter Variable", system-ui, sans-serif`;
+  ctx.textBaseline = "middle";
+  ctx.textAlign = "left";
+  const a = "MEME", b = "KH";
+  const wa = ctx.measureText(a).width, wb = ctx.measureText(b).width;
+  const padX = px * 0.65, h = px * 1.65, w = wa + wb + padX * 2;
+  const m = Math.max(6, W * 0.018);
+  const x = W - w - m, y = H - h - m;
+  ctx.globalAlpha = 0.95;
+  ctx.beginPath();
+  if (typeof ctx.roundRect === "function") ctx.roundRect(x, y, w, h, h / 2); else ctx.rect(x, y, w, h);
+  ctx.fillStyle = "#A8F04A"; ctx.fill();
+  ctx.lineWidth = Math.max(1.5, px * 0.11); ctx.strokeStyle = "#171717"; ctx.stroke();
+  ctx.fillStyle = "#171717"; ctx.fillText(a, x + padX, y + h / 2 + px * 0.04);
+  ctx.fillStyle = "#7655E8"; ctx.fillText(b, x + padX + wa, y + h / 2 + px * 0.04);
+  ctx.restore();
+}
+
 /**
  * Draws image + text layers. Returns hit boxes (in canvas pixels) for drag-selection.
  * `selectedId` draws an editor-only selection frame: never pass it when exporting.
@@ -25,7 +47,7 @@ export function renderMeme(
   canvas: HTMLCanvasElement,
   image: EditorImage,
   layers: TextLayer[],
-  opts: { selectedId?: string | null; scale?: number } = {},
+  opts: { selectedId?: string | null; scale?: number; watermark?: boolean } = {},
 ): HitBox[] {
   const scale = opts.scale ?? 1;
   const W = Math.max(1, Math.round(image.width * scale));
@@ -67,6 +89,8 @@ export function renderMeme(
     const x = layer.align === "left" ? L.left : layer.align === "right" ? L.left + L.boxW - w : L.left + (L.boxW - w) / 2;
     boxes.push({ id: layer.id, x: x - L.px * 0.15, y: L.top, w: w + L.px * 0.3, h: L.totalH });
   }
+
+  if (opts.watermark) drawWatermark(ctx, W, H);
 
   if (opts.selectedId) {
     const b = boxes.find((h) => h.id === opts.selectedId);

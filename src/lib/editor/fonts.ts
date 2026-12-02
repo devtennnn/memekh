@@ -34,3 +34,8 @@ export async function ensureFonts(layers: Pick<TextLayer, "font" | "bold" | "ita
   await Promise.all(jobs);
   await document.fonts.ready;
 }
+
+/** Adds the (bold Inter) font used by the watermark to the list that must be loaded before drawing. */
+export function wmFonts<T extends Pick<TextLayer, "font" | "bold" | "italic" | "text">>(layers: T[], watermark: boolean) {
+  return watermark ? [...layers, { font: "inter" as const, bold: true, italic: false, text: "MEMEKH" }] : layers;
+}
