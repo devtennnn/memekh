@@ -12,20 +12,20 @@ import { getSiteUrl, SITE_NAME } from "@/lib/site";
 import { getSiteSettings } from "@/lib/services/catalog";
 
 export async function generateMetadata(): Promise<Metadata> {
-  const { t } = await getI18n();
+  const { t, lang } = await getI18n();
   return {
     metadataBase: new URL(getSiteUrl()),
     title: { default: `${SITE_NAME} · ${t.common.tagline}`, template: `%s · ${SITE_NAME}` },
     description: t.meta.siteDescription,
     applicationName: SITE_NAME,
-    openGraph: { type: "website", siteName: SITE_NAME, title: `${SITE_NAME} · ${t.common.tagline}`, description: t.meta.siteDescription, locale: "km_KH", alternateLocale: ["en_US"] },
+    openGraph: { type: "website", siteName: SITE_NAME, title: `${SITE_NAME} · ${t.common.tagline}`, description: t.meta.siteDescription, locale: lang === "km" ? "km_KH" : "en_US", alternateLocale: [lang === "km" ? "en_US" : "km_KH"] },
     twitter: { card: "summary_large_image", title: SITE_NAME, description: t.meta.siteDescription },
     alternates: { canonical: "/" },
   };
 }
 
 export const viewport: Viewport = {
-  themeColor: [{ media: "(prefers-color-scheme: light)", color: "#FFF8E9" }, { media: "(prefers-color-scheme: dark)", color: "#121212" }],
+  themeColor: "#FFF8E9",
   width: "device-width",
   initialScale: 1,
 };

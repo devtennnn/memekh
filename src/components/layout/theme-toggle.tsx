@@ -24,4 +24,4 @@ export function ThemeToggle() {
 }
 
 /** Runs before first paint to avoid a theme flash. Static string, no user input. */
-export const themeInitScript = `try{var t=localStorage.getItem('mk_theme');if(t==='dark'||(!t&&window.matchMedia('(prefers-color-scheme: dark)').matches))document.documentElement.classList.add('dark')}catch(e){}`;
+export const themeInitScript = `try{var t=localStorage.getItem('mk_theme');if(t==='dark')document.documentElement.classList.add('dark')}catch(e){}`;

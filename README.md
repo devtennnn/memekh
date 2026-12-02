@@ -12,7 +12,7 @@ No paid APIs, no AI key, no payments, **no service-role key anywhere in the code
 | Area | Status |
 |---|---|
 | Meme Studio (Canvas): templates, upload, multi-layer text, Khmer fonts, drag, undo/redo, zoom, PNG export, Web Share | ✅ Verified in headless Chromium: Khmer renders correctly in the exported PNG |
-| Khmer / English UI (Khmer default, cookie-persisted, type-checked key parity) | ✅ Verified on all 19 routes at 390 px and 1360 px |
+| Khmer / English UI (English default, Khmer one click away, cookie-persisted, type-checked key parity) | ✅ Verified on all 19 routes at 390 px and 1360 px |
 | Light / dark theme, responsive layouts, skeletons, empty/error/404 states | ✅ |
 | SQL schema, RLS on every table, triggers, rate limits, trending/leaderboard functions | ✅ **38 automated tests** run the real migrations in an in-process Postgres (PGlite) |
 | Auth, publish, reactions, comments, saves, reports, battles, admin | ⚠️ Code complete and type-checked, but **not exercised end-to-end here**, because it needs a live Supabase project. Follow the checklist in [`docs/PRODUCTION_CHECKLIST.md`](docs/PRODUCTION_CHECKLIST.md) |

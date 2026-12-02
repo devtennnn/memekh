@@ -3,7 +3,7 @@ import { km } from "./km";
 
 export const LANGS = ["km", "en"] as const;
 export type Lang = (typeof LANGS)[number];
-export const DEFAULT_LANG: Lang = "km";
+export const DEFAULT_LANG: Lang = "en";
 export const LANG_COOKIE = "mk_lang";
 
 export const dictionaries: Record<Lang, Dict> = { km, en };
