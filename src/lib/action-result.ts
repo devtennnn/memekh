@@ -1,7 +1,7 @@
 export type ErrorCode =
   | "auth_required" | "invalid_input" | "rate_limited" | "forbidden" | "not_found" | "duplicate" | "banned"
   | "closed" | "server" | "not_configured" | "username_taken" | "bad_credentials" | "weak_password"
-  | "password_mismatch" | "own_vote" | "already_voted" | "not_open" | "already_entered";
+  | "password_mismatch" | "own_vote" | "already_voted" | "not_open" | "already_entered" | "last_admin";
 
 export type ActionResult<T = undefined> =
   | { ok: true; data?: T; message?: string }
@@ -19,6 +19,7 @@ export function mapDbError(err: { code?: string; message?: string } | null | und
   if (!err) return "server";
   const msg = err.message ?? "";
   if (msg.includes("rate_limit")) return "rate_limited";
+  if (msg.includes("last_admin")) return "last_admin";
   if (msg.includes("cannot_vote_own")) return "own_vote";
   if (msg.includes("battle_not_open")) return "not_open";
   if (msg.includes("meme_not_in_battle") || msg.includes("meme_not_published")) return "invalid_input";

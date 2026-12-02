@@ -1,5 +1,6 @@
 "use server";
 import { revalidatePath } from "next/cache";
+import { redirect } from "next/navigation";
 import { actionContext } from "@/lib/action-context";
 import { fail, mapDbError, type ActionResult } from "@/lib/action-result";
 import { flatten, passwordSchema, profileSchema } from "@/lib/validation";
@@ -36,4 +37,25 @@ export async function changePassword(password: string): Promise<ActionResult> {
   if ("error" in ctx) return fail(ctx.error);
   const { error } = await ctx.supabase.auth.updateUser({ password: pw.data });
   return error ? fail("server") : { ok: true };
+}
+
+/** Remove the caller's uploaded files (best effort), then delete the account through the SECURITY DEFINER RPC. */
+export async function deleteAccount(confirmUsername: string): Promise<ActionResult> {
+  const ctx = await actionContext();
+  if ("error" in ctx) return fail(ctx.error);
+  const { supabase, user, profile } = ctx;
+  if (confirmUsername.trim().toLowerCase() !== profile.username.toLowerCase()) return fail("invalid_input");
+
+  for (const bucket of ["memes", "avatars"]) {
+    for (let i = 0; i < 5; i++) { // up to 5 × 1000 files
+      const { data } = await supabase.storage.from(bucket).list(user.id, { limit: 1000 });
+      if (!data?.length) break;
+      await supabase.storage.from(bucket).remove(data.map((f) => `${user.id}/${f.name}`));
+    }
+  }
+  const { error } = await supabase.rpc("delete_my_account");
+  if (error) return fail(mapDbError(error));
+  await supabase.auth.signOut();
+  revalidatePath("/", "layout");
+  redirect("/");
 }

@@ -348,6 +348,11 @@ export const en = {
     language: "Language",
     theme: "Theme",
     loginNeeded: "Log in to manage your settings.",
+    dangerZone: "Danger zone",
+    deleteAccount: "Delete my account",
+    deleteAccountBody: "This permanently deletes your profile, memes, comments, reactions, saves and votes. It cannot be undone.",
+    deleteTypeUsername: "Type your username ({username}) to confirm",
+    deleteConfirmBtn: "Delete forever",
   },
   admin: {
     title: "Admin dashboard",
@@ -436,7 +441,7 @@ export const en = {
       ["What is public", "Your username, display name, avatar, bio, published memes and comments are public. Your email, saved memes and individual votes are private. Admins and moderators can see reports and moderation data."],
       ["Cookies", "We use essential cookies/storage only: login session, language and theme preference, and a short-lived cookie that limits repeat view counts. We do not use advertising or cross-site tracking cookies."],
       ["Service providers", "We use Supabase (database, authentication, file storage) and Vercel (hosting). They process data on our behalf under their own security and privacy terms."],
-      ["Retention and deletion", "We keep your data while your account is active. You can delete your own memes and comments at any time. To delete your account and associated data, contact us at the address below. Backups and logs may take a limited time to expire."],
+      ["Retention and deletion", "We keep your data while your account is active. You can delete your own memes and comments at any time. You can delete your account yourself in Settings; this permanently removes your profile, memes, comments and reactions. Backups and logs may take a limited time to expire."],
       ["Children", "MEMEKH is not intended for children under 13. If you believe a child has created an account, contact us and we will remove it."],
       ["Changes", "We may update this policy as the service evolves. Significant changes will be announced on the site."],
     ],
@@ -491,6 +496,7 @@ export const en = {
     own_vote: "You can't vote for your own entry.",
     already_voted: "You already voted in this battle.",
     not_open: "This battle isn't open for that right now.",
+    last_admin: "You are the only admin. Promote another admin before deleting this account.",
     already_entered: "You already entered this battle.",
   },
   notFoundPage: {

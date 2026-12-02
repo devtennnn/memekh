@@ -302,6 +302,26 @@ describe("hardening", () => {
   });
 });
 
+describe("account deletion", () => {
+  it("deletes only the caller, cascading their content", async () => {
+    const eve = "00000000-0000-0000-0000-00000000000e";
+    await root(`insert into auth.users (id, raw_user_meta_data) values ($1,'{"username":"eve"}')`, [eve]);
+    const m = await newMeme(eve, "eve-meme");
+    await as(ids.bob, `insert into comments (user_id,meme_id,content) values ($1,$2,'hi')`, [ids.bob, m]);
+    await as(eve, `select delete_my_account()`);
+    expect((await root(`select 1 from auth.users where id=$1`, [eve])).rows).toHaveLength(0);
+    expect((await root(`select 1 from profiles where id=$1`, [eve])).rows).toHaveLength(0);
+    expect((await root(`select 1 from memes where id=$1`, [m])).rows).toHaveLength(0);
+    expect((await root(`select 1 from comments where meme_id=$1`, [m])).rows).toHaveLength(0);
+    expect((await root(`select 1 from auth.users where id=$1`, [ids.bob])).rows).toHaveLength(1);
+  });
+  it("is unavailable to anon and protects the last admin", async () => {
+    expect(await fails(null, `select delete_my_account()`)).toBeTruthy();
+    const e = await fails(ids.admin, `select delete_my_account()`);
+    expect(e?.message).toMatch(/last_admin/);
+  });
+});
+
 describe("storage policies", () => {
   it("restricts uploads to the user's own folder", async () => {
     await as(ids.alice, `insert into storage.objects (bucket_id,name) values ('memes', $1)`, [`${ids.alice}/a.png`]);

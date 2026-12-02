@@ -2,13 +2,15 @@
 import { useRef, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { Loader2 } from "lucide-react";
-import { changePassword, updateAvatar, updateProfile } from "@/actions/settings";
+import { changePassword, deleteAccount, updateAvatar, updateProfile } from "@/actions/settings";
 import { createClient } from "@/lib/supabase/client";
 import { useI18n } from "@/components/providers/i18n-provider";
 import { useToast } from "@/components/providers/toast-provider";
 import { Avatar } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
 import { Input, Label, Textarea } from "@/components/ui/input";
+import { Modal } from "@/components/ui/modal";
+import { fmt } from "@/lib/i18n/config";
 import { LangSwitcher } from "@/components/layout/lang-switcher";
 import { ThemeToggle } from "@/components/layout/theme-toggle";
 import { errorMessage } from "@/lib/error-message";
@@ -25,6 +27,8 @@ export function SettingsForm({ profile }: { profile: Profile }) {
   const [pw, setPw] = useState("");
   const [uploading, setUploading] = useState(false);
   const fileRef = useRef<HTMLInputElement>(null);
+  const [delOpen, setDelOpen] = useState(false);
+  const [delName, setDelName] = useState("");
 
   function save(e: React.FormEvent) {
     e.preventDefault();
@@ -102,6 +106,37 @@ export function SettingsForm({ profile }: { profile: Profile }) {
         <div className="flex items-center gap-3"><span className="font-bold">{t.settings.language}</span><LangSwitcher /></div>
         <div className="flex items-center gap-3"><span className="font-bold">{t.settings.theme}</span><ThemeToggle /></div>
       </section>
+
+      <section className="sticker space-y-3 border-coral p-5 sm:p-7">
+        <h2 className="text-xl font-black text-coral">{t.settings.dangerZone}</h2>
+        <p className="text-sm text-muted">{t.settings.deleteAccountBody}</p>
+        <Button variant="danger" onClick={() => setDelOpen(true)}>{t.settings.deleteAccount}</Button>
+      </section>
+
+      <Modal open={delOpen} onClose={() => setDelOpen(false)} title={t.settings.deleteAccount}>
+        <form
+          className="space-y-4"
+          onSubmit={(e) => {
+            e.preventDefault();
+            start(async () => {
+              const r = await deleteAccount(delName); // redirects on success
+              if (r && !r.ok) toast(errorMessage(t, r.error), "error");
+            });
+          }}
+        >
+          <p className="text-sm text-muted">{t.settings.deleteAccountBody}</p>
+          <div>
+            <Label htmlFor="delname">{fmt(t.settings.deleteTypeUsername, { username: profile.username })}</Label>
+            <Input id="delname" value={delName} onChange={(e) => setDelName(e.target.value)} autoComplete="off" />
+          </div>
+          <div className="flex justify-end gap-2">
+            <Button variant="outline" onClick={() => setDelOpen(false)}>{t.common.cancel}</Button>
+            <Button type="submit" variant="danger" disabled={pending || delName.trim().toLowerCase() !== profile.username.toLowerCase()}>
+              {pending && <Loader2 className="size-4 animate-spin" />}{t.settings.deleteConfirmBtn}
+            </Button>
+          </div>
+        </form>
+      </Modal>
     </div>
   );
 }
