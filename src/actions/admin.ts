@@ -1,5 +1,6 @@
 "use server";
 import { revalidatePath } from "next/cache";
+import { bust } from "@/lib/cache-tags";
 import { z } from "zod";
 import { actionContext } from "@/lib/action-context";
 import { fail, mapDbError, type ActionResult } from "@/lib/action-result";
@@ -7,6 +8,7 @@ import { battleSchema, categorySchema, flatten, settingsSchema, templateSchema }
 
 const uuid = z.uuid();
 const done = (path = "/admin"): ActionResult => {
+  bust("memes", "catalog", "settings");
   revalidatePath(path);
   revalidatePath("/", "layout");
   return { ok: true };

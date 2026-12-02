@@ -1,5 +1,8 @@
 import "server-only";
+import { unstable_cache } from "next/cache";
+import type { SupabaseClient } from "@supabase/supabase-js";
 import { createClient } from "@/lib/supabase/server";
+import { createPublicClient } from "@/lib/supabase/public";
 import { isSupabaseConfigured } from "@/lib/supabase/env";
 import { DEMO_MEMES } from "@/lib/demo-data";
 import type { Comment, ContentLang, MemeCardData } from "@/types/database";
@@ -24,19 +27,8 @@ export interface MemeList {
   ok: boolean;
 }
 
-export async function listMemes(p: ListParams = {}): Promise<MemeList> {
-  if (!isSupabaseConfigured()) {
-    let rows = [...DEMO_MEMES];
-    if (p.category) rows = rows.filter((m) => m.category_slug === p.category);
-    if (p.language) rows = rows.filter((m) => m.language === p.language);
-    if (p.query) rows = rows.filter((m) => m.title.toLowerCase().includes(p.query!.toLowerCase()));
-    if (p.windowHours) rows = rows.filter((m) => Date.now() - new Date(m.created_at).getTime() < p.windowHours! * 3600_000);
-    if (p.sort === "trending") rows.sort((a, b) => b.score - a.score);
-    else if (p.sort === "popular") rows.sort((a, b) => b.views - a.views);
-    return { memes: rows.slice(p.offset ?? 0, (p.offset ?? 0) + (p.limit ?? 24)), isDemo: true, ok: true };
-  }
-  const supabase = await createClient();
-  const { data, error } = await supabase.rpc("list_memes", {
+async function rpcList(client: SupabaseClient, p: ListParams): Promise<MemeCardData[]> {
+  const { data, error } = await client.rpc("list_memes", {
     p_sort: p.sort ?? "latest",
     p_window_hours: p.windowHours ?? null,
     p_category_slug: p.category ?? null,
@@ -47,20 +39,42 @@ export async function listMemes(p: ListParams = {}): Promise<MemeList> {
     p_offset: p.offset ?? 0,
     p_language: p.language ?? null,
   });
-  if (error) return { memes: [], isDemo: false, ok: false };
-  const memes = ((data ?? []) as MemeCardData[]).map((m) => ({
+  if (error) throw new Error(error.message); // errors are thrown so they are never cached
+  return ((data ?? []) as MemeCardData[]).map((m) => ({
     ...m,
     like_count: Number(m.like_count),
     laugh_count: Number(m.laugh_count),
     comment_count: Number(m.comment_count),
   }));
-  return { memes, isDemo: false, ok: true };
+}
+
+/** list_memes returns the same PUBLISHED data for everybody, so it is cached for 30 s across users (tag: memes). */
+const cachedList = unstable_cache((p: ListParams) => rpcList(createPublicClient(), p), ["list_memes_v2"], { revalidate: 30, tags: ["memes"] });
+
+export async function listMemes(p: ListParams & { fresh?: boolean } = {}): Promise<MemeList> {
+  if (!isSupabaseConfigured()) {
+    let rows = [...DEMO_MEMES];
+    if (p.category) rows = rows.filter((m) => m.category_slug === p.category);
+    if (p.language) rows = rows.filter((m) => m.language === p.language);
+    if (p.query) rows = rows.filter((m) => m.title.toLowerCase().includes(p.query!.toLowerCase()));
+    if (p.windowHours) rows = rows.filter((m) => Date.now() - new Date(m.created_at).getTime() < p.windowHours! * 3600_000);
+    if (p.sort === "trending") rows.sort((a, b) => b.score - a.score);
+    else if (p.sort === "popular") rows.sort((a, b) => b.views - a.views);
+    return { memes: rows.slice(p.offset ?? 0, (p.offset ?? 0) + (p.limit ?? 24)), isDemo: true, ok: true };
+  }
+  const { fresh, ...params } = p;
+  try {
+    const memes = fresh ? await rpcList(createPublicClient(), params) : await cachedList(params);
+    return { memes, isDemo: false, ok: true };
+  } catch {
+    return { memes: [], isDemo: false, ok: false };
+  }
 }
 
 export async function getMeme(id: string): Promise<MemeCardData | null> {
   if (id.startsWith("demo-")) return DEMO_MEMES.find((m) => m.id === id) ?? null;
   if (!isSupabaseConfigured() || !/^[0-9a-f-]{36}$/i.test(id)) return null;
-  const { memes } = await listMemes({ ids: [id], limit: 1 });
+  const { memes } = await listMemes({ ids: [id], limit: 1, fresh: true }); // detail page: always fresh counts
   return memes[0] ?? null;
 }
 

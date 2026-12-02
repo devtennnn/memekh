@@ -1,5 +1,6 @@
 "use server";
 import { revalidatePath } from "next/cache";
+import { bust } from "@/lib/cache-tags";
 import { actionContext } from "@/lib/action-context";
 import { fail, mapDbError, type ActionResult } from "@/lib/action-result";
 import { flatten, publishSchema } from "@/lib/validation";
@@ -35,6 +36,7 @@ export async function publishMeme(input: unknown): Promise<ActionResult<{ id: st
     .select("id")
     .single();
   if (error || !data) return fail(mapDbError(error));
+  bust("memes");
   revalidatePath("/", "layout");
   return { ok: true, data: { id: data.id as string } };
 }

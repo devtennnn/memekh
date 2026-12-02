@@ -1,5 +1,6 @@
 "use server";
 import { revalidatePath } from "next/cache";
+import { bust } from "@/lib/cache-tags";
 import { redirect } from "next/navigation";
 import { actionContext } from "@/lib/action-context";
 import { fail, mapDbError, type ActionResult } from "@/lib/action-result";
@@ -56,6 +57,7 @@ export async function deleteAccount(confirmUsername: string): Promise<ActionResu
   const { error } = await supabase.rpc("delete_my_account");
   if (error) return fail(mapDbError(error));
   await supabase.auth.signOut();
+  bust("memes");
   revalidatePath("/", "layout");
   redirect("/");
 }

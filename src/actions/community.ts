@@ -1,6 +1,7 @@
 "use server";
 import { cookies } from "next/headers";
 import { revalidatePath } from "next/cache";
+import { bust } from "@/lib/cache-tags";
 import { actionContext } from "@/lib/action-context";
 import { fail, mapDbError, type ActionResult } from "@/lib/action-result";
 import { commentSchema, flatten, reactionSchema, reportSchema } from "@/lib/validation";
@@ -90,6 +91,7 @@ export async function deleteOwnMeme(memeId: string): Promise<ActionResult> {
   const { data, error } = await ctx.supabase.from("memes").delete().eq("id", memeId).select("id"); // RLS: owner or admin
   if (error) return fail(mapDbError(error));
   if (!data?.length) return fail("forbidden");
+  bust("memes");
   revalidatePath("/", "layout");
   return { ok: true };
 }

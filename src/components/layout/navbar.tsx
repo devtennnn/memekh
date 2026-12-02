@@ -8,13 +8,17 @@ import { BottomNav, CompassLink, DesktopLinks } from "./nav-links";
 import { SearchForm } from "./search-form";
 import { UserMenu } from "./user-menu";
 import { buttonVariants } from "@/components/ui/button";
-import { getSession } from "@/lib/auth/session";
+import { getSession, getSessionUser } from "@/lib/auth/session";
 import { getI18n } from "@/lib/i18n/server";
 import { cn } from "@/lib/utils";
 
 export async function Navbar() {
-  const [{ profile }, { t }] = await Promise.all([getSession(), getI18n()]);
-  const unread = profile ? await getUnreadCount(profile.id) : 0;
+  const sessionUser = await getSessionUser(); // local JWT check, no network
+  const [{ profile }, { t }, unread] = await Promise.all([
+    getSession(),
+    getI18n(),
+    sessionUser ? getUnreadCount(sessionUser.id) : Promise.resolve(0),
+  ]);
   return (
     <>
       <header className="sticky top-0 z-40 border-b-2 border-ink bg-background/90 backdrop-blur">
