@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { ArrowRight, Flame, ImagePlus, Palette, Share2, Sparkles, Swords, Trophy } from "lucide-react";
-import { Lotus, Marquee } from "@/components/ui/ornaments";
+import { Kbach } from "@/components/ui/kbach";
+import { Marquee } from "@/components/ui/ornaments";
 import { buttonVariants } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Avatar } from "@/components/ui/avatar";
@@ -41,7 +42,8 @@ export default async function HomePage() {
         <div aria-hidden className="absolute -right-16 -top-16 size-64 rounded-full border-2 border-ink bg-purple/90" />
         <span aria-hidden className="float absolute left-[46%] top-8 hidden text-4xl lg:block" style={{ ["--r" as string]: "-10deg" }}>✨</span>
         <span aria-hidden className="float absolute bottom-10 right-[44%] hidden text-4xl lg:block" style={{ ["--d" as string]: "1.2s", ["--r" as string]: "8deg" }}>😂</span>
-        <Lotus className="float absolute right-6 top-6 hidden size-14 sm:block" />
+        <Kbach variant="k56" className="float absolute right-5 top-5 hidden size-20 text-lime sm:block" />
+        <Kbach variant="k05" className="float absolute bottom-6 left-[40%] hidden size-14 text-charcoal/80 lg:block" />
         <div aria-hidden className="absolute -bottom-20 left-1/3 size-56 rounded-full border-2 border-ink bg-coral/80" />
         <div className="relative grid items-center gap-10 lg:grid-cols-[1.15fr_1fr]">
           <div className="space-y-6">

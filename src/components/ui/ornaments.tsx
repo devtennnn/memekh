@@ -1,30 +1,17 @@
+import { Kbach } from "@/components/ui/kbach";
+import { KBACH_PATHS } from "@/lib/kbach-paths";
 import { cn } from "@/lib/utils";
 
-/** Repeating lattice band inspired by Khmer ornamental (kbach) diamonds. Pure SVG, colour via `text-*`. */
+/** Repeating band of the real kbach motif. Colour via `text-*`. */
 export function KbachDivider({ className }: { className?: string }) {
   return (
-    <svg aria-hidden role="presentation" className={cn("h-6 w-full text-ink", className)}>
+    <svg aria-hidden role="presentation" className={cn("h-8 w-full text-ink", className)}>
       <defs>
-        <pattern id="kbach-band" width="48" height="24" patternUnits="userSpaceOnUse">
-          <path d="M24 2 34 12 24 22 14 12Z" fill="none" stroke="currentColor" strokeWidth="2" strokeLinejoin="round" />
-          <path d="M24 7 29 12 24 17 19 12Z" fill="currentColor" opacity=".35" />
-          <circle cx="24" cy="12" r="2" fill="currentColor" />
-          <path d="M0 12H11M37 12H48" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
+        <pattern id="kbach-band" width="44" height="32" patternUnits="userSpaceOnUse">
+          <g transform="translate(6 0) scale(.21)" fill="currentColor" fillRule="evenodd"><path d={KBACH_PATHS.k03} /></g>
         </pattern>
       </defs>
-      <rect width="100%" height="24" fill="url(#kbach-band)" />
-    </svg>
-  );
-}
-
-/** Small lotus used next to section titles. */
-export function Lotus({ className }: { className?: string }) {
-  return (
-    <svg viewBox="0 0 32 32" aria-hidden className={cn("size-7 shrink-0", className)}>
-      <path d="M16 4c3 4 4 8 0 14-4-6-3-10 0-14Z" fill="#A8F04A" stroke="#171717" strokeWidth="1.8" strokeLinejoin="round" />
-      <path d="M5 11c5 0 9 3 11 7-5 1-9-1-11-7Z" fill="#FF6B78" stroke="#171717" strokeWidth="1.8" strokeLinejoin="round" />
-      <path d="M27 11c-5 0-9 3-11 7 5 1 9-1 11-7Z" fill="#FF6B78" stroke="#171717" strokeWidth="1.8" strokeLinejoin="round" />
-      <path d="M3 22c6-1 10 0 13 4-6 2-10 0-13-4ZM29 22c-6-1-10 0-13 4 6 2 10 0 13-4Z" fill="#7655E8" stroke="#171717" strokeWidth="1.8" strokeLinejoin="round" />
+      <rect width="100%" height="32" fill="url(#kbach-band)" />
     </svg>
   );
 }
@@ -35,7 +22,7 @@ export function Marquee({ items }: { items: string[] }) {
     <ul className="flex shrink-0 items-center gap-8 pr-8">
       {items.map((w, i) => (
         <li key={i} className="flex items-center gap-8 whitespace-nowrap text-lg font-black uppercase tracking-wide">
-          {w}<span className="text-coral">✦</span>
+          {w}<Kbach variant="k59" className="size-6 text-coral" />
         </li>
       ))}
     </ul>
