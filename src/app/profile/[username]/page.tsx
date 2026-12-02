@@ -11,7 +11,9 @@ import { getSession } from "@/lib/auth/session";
 import { getI18n } from "@/lib/i18n/server";
 import { fmt } from "@/lib/i18n/config";
 import { listMemes } from "@/lib/services/memes";
-import { getProfileByUsername } from "@/lib/services/profiles";
+import { getFollowStats, getProfileByUsername } from "@/lib/services/profiles";
+import { FollowButton } from "@/components/memes/follow-button";
+import { compactNumber } from "@/lib/utils";
 import { formatDate } from "@/lib/utils";
 
 const PER = 24;
@@ -31,6 +33,7 @@ export default async function ProfilePage({ params, searchParams }: Props) {
   const page = Math.max(1, Number.parseInt(sp.page ?? "1", 10) || 1);
   const { memes } = await listMemes({ userId: profile.id, sort: "latest", limit: PER + 1, offset: (page - 1) * PER });
   const mine = session.user?.id === profile.id;
+  const follow = await getFollowStats(profile.id, session.user?.id);
 
   return (
     <div className="space-y-8">
@@ -44,8 +47,13 @@ export default async function ProfilePage({ params, searchParams }: Props) {
             {profile.is_banned && <Badge tone="coral">{t.profile.banned}</Badge>}
           </div>
           <p className="text-muted">@{profile.username} · {fmt(t.profile.joined, { date: formatDate(profile.created_at, lang) })}</p>
+          <p className="flex flex-wrap justify-center gap-x-5 gap-y-1 text-sm sm:justify-start">
+            <span><b className="tabular-nums">{compactNumber(follow.followers, lang)}</b> {t.profile.followers}</span>
+            <span><b className="tabular-nums">{compactNumber(follow.following, lang)}</b> {t.profile.followingLabel}</span>
+          </p>
           {profile.bio && <p className="max-w-xl whitespace-pre-wrap break-words">{profile.bio}</p>}
         </div>
+        {!mine && !profile.is_banned && <FollowButton userId={profile.id} initial={follow.isFollowing} authed={!!session.user} nextPath={`/profile/${profile.username}`} />}
         {mine && <Link href="/settings" className={buttonVariants({ variant: "outline" })}><Settings className="size-4" />{t.profile.editProfile}</Link>}
       </header>
       <section>

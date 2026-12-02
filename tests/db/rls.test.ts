@@ -302,6 +302,41 @@ describe("hardening", () => {
   });
 });
 
+describe("follows", () => {
+  it("lets a user follow others, once, never themselves, never on someone else's behalf", async () => {
+    await as(ids.bob, `insert into follows (follower_id, followee_id) values ($1,$2)`, [ids.bob, ids.alice]);
+    expect(await fails(ids.bob, `insert into follows (follower_id, followee_id) values ($1,$2)`, [ids.bob, ids.alice])).toBeTruthy();
+    expect(await fails(ids.bob, `insert into follows (follower_id, followee_id) values ($1,$1)`, [ids.bob])).toBeTruthy();
+    expect(await fails(ids.bob, `insert into follows (follower_id, followee_id) values ($1,$2)`, [ids.alice, ids.mod])).toBeTruthy();
+    expect(await fails(null, `insert into follows (follower_id, followee_id) values ($1,$2)`, [ids.bob, ids.mod])).toBeTruthy();
+  });
+  it("is publicly readable, and only the follower can unfollow", async () => {
+    expect((await as(null, `select * from follows where followee_id=$1`, [ids.alice])).length).toBe(1);
+    expect(await as(ids.alice, `delete from follows where follower_id=$1 returning id`, [ids.bob])).toHaveLength(0);
+    expect(await as(ids.bob, `delete from follows where follower_id=$1 returning id`, [ids.bob])).toHaveLength(1);
+  });
+  it("is rate limited (60/min) and blocks suspended users", async () => {
+    const f = "00000000-0000-0000-0000-0000000000f0";
+    await root(`insert into auth.users (id, raw_user_meta_data) values ($1,'{"username":"fanboy"}')`, [f]);
+    for (let i = 0; i < 60; i++) {
+      const t = `00000000-0000-0000-0000-${String(1000 + i).padStart(12, "0")}`;
+      await root(`insert into auth.users (id, raw_user_meta_data) values ($1,$2)`, [t, JSON.stringify({ username: `t${i}x` })]);
+      await as(f, `insert into follows (follower_id, followee_id) values ($1,$2)`, [f, t]);
+    }
+    expect((await fails(f, `insert into follows (follower_id, followee_id) values ($1,$2)`, [f, ids.alice]))?.message).toMatch(/rate_limit/);
+    await as(ids.admin, `update profiles set is_banned=true where id=$1`, [ids.bob]);
+    expect(await fails(ids.bob, `insert into follows (follower_id, followee_id) values ($1,$2)`, [ids.bob, ids.mod])).toBeTruthy();
+    await as(ids.admin, `update profiles set is_banned=false where id=$1`, [ids.bob]);
+  });
+  it("is removed with the account (cascade)", async () => {
+    const g = "00000000-0000-0000-0000-0000000000f1";
+    await root(`insert into auth.users (id, raw_user_meta_data) values ($1,'{"username":"gone"}')`, [g]);
+    await as(g, `insert into follows (follower_id, followee_id) values ($1,$2)`, [g, ids.alice]);
+    await as(g, `select delete_my_account()`);
+    expect((await root(`select 1 from follows where follower_id=$1`, [g])).rows).toHaveLength(0);
+  });
+});
+
 describe("account deletion", () => {
   it("deletes only the caller, cascading their content", async () => {
     const eve = "00000000-0000-0000-0000-00000000000e";

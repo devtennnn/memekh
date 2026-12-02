@@ -12,6 +12,8 @@ import { MemeGrid } from "@/components/memes/meme-grid";
 import { DemoNotice } from "@/components/memes/demo-notice";
 import { getSession } from "@/lib/auth/session";
 import { getI18n } from "@/lib/i18n/server";
+import { FollowButton } from "@/components/memes/follow-button";
+import { getFollowStats } from "@/lib/services/profiles";
 import { getMeme, getViewerState, listComments, listMemes } from "@/lib/services/memes";
 import { compactNumber, formatDate, timeAgo } from "@/lib/utils";
 
@@ -41,6 +43,7 @@ export default async function MemePage({ params }: Props) {
     listComments(meme.id),
     meme.category_slug ? listMemes({ category: meme.category_slug, sort: "trending", limit: 5 }) : Promise.resolve({ memes: [] }),
   ]);
+  const follow = !meme.isDemo && session.user?.id !== meme.user_id ? await getFollowStats(meme.user_id, session.user?.id) : null;
   const categoryName = lang === "km" ? (meme.category_name_km ?? meme.category_name) : meme.category_name;
   const isStaff = session.profile?.role === "admin" || session.profile?.role === "moderator";
 
@@ -72,6 +75,7 @@ export default async function MemePage({ params }: Props) {
               <span className="inline-flex items-center gap-1"><Eye className="size-4" />{compactNumber(meme.views, lang)}</span>
             </div>
           </header>
+          {follow && <FollowButton userId={meme.user_id} initial={follow.isFollowing} authed={!!session.user} nextPath={`/meme/${meme.id}`} />}
           <MemeActions
             memeId={meme.id}
             title={meme.title}

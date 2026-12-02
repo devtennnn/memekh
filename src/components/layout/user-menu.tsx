@@ -1,7 +1,7 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
-import { Bookmark, LogOut, Settings, Shield, User } from "lucide-react";
+import { Bookmark, LogOut, Users, Settings, Shield, User } from "lucide-react";
 import { logoutAction } from "@/actions/auth";
 import { Avatar } from "@/components/ui/avatar";
 import type { Dict } from "@/lib/i18n/config";
@@ -43,6 +43,7 @@ export function UserMenu({ profile, t }: { profile: Profile; t: Dict }) {
         <div role="menu" className="sticker pop-in absolute right-0 top-12 z-50 w-56 p-1.5">
           <div className="truncate px-3 py-2 text-xs font-bold text-muted">@{profile.username}</div>
           <Link role="menuitem" onClick={close} href={`/profile/${profile.username}`} className={item}><User className="size-4" />{t.nav.profile}</Link>
+          <Link role="menuitem" onClick={close} href="/following" className={item}><Users className="size-4" />{t.nav.following}</Link>
           <Link role="menuitem" onClick={close} href="/saved" className={item}><Bookmark className="size-4" />{t.nav.saved}</Link>
           <Link role="menuitem" onClick={close} href="/settings" className={item}><Settings className="size-4" />{t.nav.settings}</Link>
           {(profile.role === "admin" || profile.role === "moderator") && (
