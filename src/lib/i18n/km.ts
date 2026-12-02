@@ -315,6 +315,7 @@ export const km: Dict = {
     loggedOut: "អ្នកបានចាកចេញហើយ។",
     passwordRule: "យ៉ាងតិច ៨ តួអក្សរ។",
     registrationClosed: "ការចុះឈ្មោះត្រូវបានបិទជាបណ្តោះអាសន្ន។",
+    profileMissing: "អ្នកបានចូលគណនីហើយ ប៉ុន្តែរកមិនឃើញ profile របស់អ្នកទេ។ សូមចាកចេញ ហើយសាកល្បងម្តងទៀត ឬប្រាប់ម្ចាស់គេហទំព័រឱ្យដំណើរការ SQL បំពេញ profile។",
   },
   profile: {
     memes: "មីម",

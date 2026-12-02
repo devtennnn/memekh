@@ -313,6 +313,7 @@ export const en = {
     loggedOut: "You're logged out.",
     passwordRule: "At least 8 characters.",
     registrationClosed: "Registration is temporarily closed.",
+    profileMissing: "You are signed in, but your profile was not found. Sign out and try again, or ask the site owner to run the profile backfill SQL.",
   },
   profile: {
     memes: "Memes",

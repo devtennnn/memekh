@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import { AuthShell } from "@/components/auth/auth-shell";
 import { LoginForm } from "@/components/auth/forms";
+import { NoProfileNotice } from "@/components/auth/no-profile";
 import { DemoNotice } from "@/components/memes/demo-notice";
 import { getSession } from "@/lib/auth/session";
 import { getI18n } from "@/lib/i18n/server";
@@ -14,13 +15,13 @@ export async function generateMetadata(): Promise<Metadata> {
 
 export default async function LoginPage({ searchParams }: { searchParams: Promise<{ next?: string; error?: string }> }) {
   const sp = await searchParams;
-  const [{ t }, { user }] = await Promise.all([getI18n(), getSession()]);
+  const [{ t }, { user, profile }] = await Promise.all([getI18n(), getSession()]);
   const next = safeRedirectPath(sp.next);
-  if (user) redirect(next);
+  if (user && profile) redirect(next);
   return (
     <AuthShell title={t.auth.loginTitle} sub={t.auth.loginSub}>
       <DemoNotice />
-      <LoginForm next={next} linkError={sp.error === "link"} />
+      {user && !profile ? <NoProfileNotice /> : <LoginForm next={next} linkError={sp.error === "link"} />}
     </AuthShell>
   );
 }

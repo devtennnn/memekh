@@ -591,3 +591,8 @@ insert into public.site_settings (key, value) values
   ('registration_open', 'true')
 on conflict (key) do nothing;
 
+
+-- ===== OPTIONAL repair: create missing profiles for users that signed up before the trigger existed =====
+-- insert into public.profiles (id, username, display_name)
+-- select u.id, 'user_' || substr(replace(u.id::text,'-',''),1,10), 'user_' || substr(replace(u.id::text,'-',''),1,10)
+-- from auth.users u left join public.profiles p on p.id = u.id where p.id is null;

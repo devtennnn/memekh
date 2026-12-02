@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import { AuthShell } from "@/components/auth/auth-shell";
 import { RegisterForm } from "@/components/auth/forms";
+import { NoProfileNotice } from "@/components/auth/no-profile";
 import { DemoNotice } from "@/components/memes/demo-notice";
 import { getSession } from "@/lib/auth/session";
 import { getI18n } from "@/lib/i18n/server";
@@ -12,12 +13,12 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 export default async function RegisterPage() {
-  const [{ t }, { user }] = await Promise.all([getI18n(), getSession()]);
-  if (user) redirect("/");
+  const [{ t }, { user, profile }] = await Promise.all([getI18n(), getSession()]);
+  if (user && profile) redirect("/");
   return (
     <AuthShell title={t.auth.registerTitle} sub={t.auth.registerSub}>
       <DemoNotice />
-      <RegisterForm />
+      {user && !profile ? <NoProfileNotice /> : <RegisterForm />}
     </AuthShell>
   );
 }
