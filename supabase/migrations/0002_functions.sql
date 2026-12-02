@@ -160,7 +160,8 @@ create or replace function public.list_memes(
   p_user uuid default null,
   p_ids uuid[] default null,
   p_limit integer default 24,
-  p_offset integer default 0
+  p_offset integer default 0,
+  p_language public.content_lang default null
 ) returns table (
   id uuid, user_id uuid, title text, image_url text, thumbnail_url text,
   category_id uuid, language public.content_lang, views integer, created_at timestamptz,
@@ -182,6 +183,7 @@ language sql stable security definer set search_path = public as $$
       and (p_window_hours is null or m.created_at > now() - make_interval(hours => p_window_hours))
       and (p_category_slug is null or c.slug = p_category_slug)
       and (p_user is null or m.user_id = p_user)
+      and (p_language is null or m.language = p_language)
       and (p_ids is null or m.id = any (p_ids))
       and (p_query is null or p_query = '' or m.title ilike '%' || replace(replace(replace(p_query, '\', '\\'), '%', '\%'), '_', '\_') || '%')
   )
@@ -243,7 +245,7 @@ language sql stable security definer set search_path = public as $$
   limit least(greatest(p_limit, 1), 20);
 $$;
 
-grant execute on function public.list_memes(text, integer, text, text, uuid, uuid[], integer, integer) to anon, authenticated;
+grant execute on function public.list_memes(text, integer, text, text, uuid, uuid[], integer, integer, public.content_lang) to anon, authenticated;
 grant execute on function public.battle_leaderboard(uuid) to anon, authenticated;
 grant execute on function public.site_stats() to anon, authenticated;
 grant execute on function public.top_creators(integer) to anon, authenticated;

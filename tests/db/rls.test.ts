@@ -32,7 +32,7 @@ const fails = async (uid: string | null, sql: string, params: unknown[] = []) =>
   try { await as(uid, sql, params); } catch (e) { err = e as Error; }
   return err;
 };
-const root = (sql: string, params: unknown[] = []) => db.query(sql, params);
+const root = <T extends object = Record<string, unknown>>(sql: string, params: unknown[] = []) => db.query<T>(sql, params);
 
 async function newMeme(uid: string, title = "t") {
   const r = await as<{ id: string }>(uid,
