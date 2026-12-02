@@ -280,6 +280,28 @@ describe("site settings, categories, templates", () => {
   });
 });
 
+describe("hardening", () => {
+  it("does not expose internal trigger functions to API roles", async () => {
+    for (const fn of ["handle_new_user", "enforce_rate_limit", "validate_vote", "protect_profile_columns"]) {
+      expect(await fails(ids.alice, `select public.${fn}()`)).toBeTruthy();
+      expect(await fails(null, `select public.${fn}()`)).toBeTruthy();
+    }
+  });
+  it("filters list_memes by language", async () => {
+    const id = await newMeme(ids.alice, "english-only");
+    await root(`update memes set language='en' where id=$1`, [id]);
+    const en = await as<{ title: string }>(null, `select title from list_memes(p_language => 'en')`);
+    expect(en.map((m) => m.title)).toContain("english-only");
+    const km = await as<{ title: string }>(null, `select title from list_memes(p_language => 'km')`);
+    expect(km.map((m) => m.title)).not.toContain("english-only");
+  });
+  it("never lets anon write to any public table", async () => {
+    for (const t of ["memes", "comments", "reactions", "reports", "saved_memes", "meme_votes", "battle_entries", "site_settings", "categories"]) {
+      expect(await fails(null, `delete from public.${t}`)).toBeTruthy();
+    }
+  });
+});
+
 describe("storage policies", () => {
   it("restricts uploads to the user's own folder", async () => {
     await as(ids.alice, `insert into storage.objects (bucket_id,name) values ('memes', $1)`, [`${ids.alice}/a.png`]);

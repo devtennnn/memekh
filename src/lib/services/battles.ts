@@ -37,3 +37,20 @@ export async function getViewerBattleState(battleId: string, userId: string) {
   ]);
   return { votedMemeId: (vote.data?.meme_id as string | undefined) ?? null, enteredMemeId: (entry.data?.meme_id as string | undefined) ?? null };
 }
+
+export interface BattleTiming { open: boolean; ended: boolean; upcoming: boolean }
+export function battleTiming(b: Battle, now = Date.now()): BattleTiming {
+  const open = isBattleOpen(b, now);
+  const ended = b.status === "ended" || new Date(b.end_at).getTime() <= now;
+  return { open, ended, upcoming: b.status === "active" && new Date(b.start_at).getTime() > now };
+}
+
+export function classifyBattles(all: Battle[]) {
+  const now = Date.now();
+  return {
+    now,
+    active: all.filter((b) => isBattleOpen(b, now)),
+    upcoming: all.filter((b) => battleTiming(b, now).upcoming),
+    past: all.filter((b) => b.status !== "draft" && battleTiming(b, now).ended),
+  };
+}

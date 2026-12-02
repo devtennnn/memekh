@@ -9,6 +9,7 @@ import { UserMenu } from "./user-menu";
 import { buttonVariants } from "@/components/ui/button";
 import { getSession } from "@/lib/auth/session";
 import { getI18n } from "@/lib/i18n/server";
+import { cn } from "@/lib/utils";
 
 export async function Navbar() {
   const [{ profile }, { t }] = await Promise.all([getSession(), getI18n()]);
@@ -23,7 +24,7 @@ export async function Navbar() {
             <CompassLink />
             <LangSwitcher />
             <ThemeToggle />
-            <Link href="/create" className={buttonVariants({ variant: "accent", size: "md" }) + " hidden md:inline-flex"}>
+            <Link href="/create" className={cn(buttonVariants({ variant: "accent", size: "md" }), "hidden md:inline-flex")}>
               <PlusCircle className="size-4" />
               {t.nav.create}
             </Link>

@@ -250,3 +250,11 @@ grant execute on function public.battle_leaderboard(uuid) to anon, authenticated
 grant execute on function public.site_stats() to anon, authenticated;
 grant execute on function public.top_creators(integer) to anon, authenticated;
 grant execute on function public.increment_meme_views(uuid) to anon, authenticated;
+
+-- Internal trigger functions must never be callable from the public API.
+revoke execute on function public.handle_new_user()          from public, anon, authenticated;
+revoke execute on function public.protect_profile_columns()  from public, anon, authenticated;
+revoke execute on function public.protect_meme_columns()     from public, anon, authenticated;
+revoke execute on function public.enforce_rate_limit()       from public, anon, authenticated;
+revoke execute on function public.validate_battle_entry()    from public, anon, authenticated;
+revoke execute on function public.validate_vote()            from public, anon, authenticated;
