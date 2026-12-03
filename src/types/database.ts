@@ -15,6 +15,8 @@ export interface Profile {
   bio: string;
   role: UserRole;
   is_banned: boolean;
+  interests: string[];
+  onboarded_at: string | null;
   created_at: string;
 }
 export interface Category {

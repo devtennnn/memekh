@@ -374,6 +374,22 @@ describe("notifications", () => {
   });
 });
 
+describe("onboarding columns", () => {
+  it("lets users set their own interests / onboarded_at, but only their own and at most 8 topics", async () => {
+    await as(ids.alice, `update profiles set interests = array['food','gaming'], onboarded_at = now() where id=$1`, [ids.alice]);
+    expect((await as<{ interests: string[] }>(null, `select interests from profiles where id=$1`, [ids.alice]))[0].interests).toEqual(["food", "gaming"]);
+    expect(await as(ids.alice, `update profiles set interests = array['x'] where id=$1 returning id`, [ids.bob])).toHaveLength(0);
+    expect(await fails(ids.alice, `update profiles set interests = array['a','b','c','d','e','f','g','h','i'] where id=$1`, [ids.alice])).toBeTruthy();
+  });
+  it("new profiles start un-onboarded with no interests", async () => {
+    const z = "00000000-0000-0000-0000-0000000000b1";
+    await root(`insert into auth.users (id, raw_user_meta_data) values ($1,'{"username":"newbie"}')`, [z]);
+    const [p] = (await root<{ interests: string[]; onboarded_at: string | null }>(`select interests, onboarded_at from profiles where id=$1`, [z])).rows;
+    expect(p.interests).toEqual([]);
+    expect(p.onboarded_at).toBeNull();
+  });
+});
+
 describe("account deletion", () => {
   it("deletes only the caller, cascading their content", async () => {
     const eve = "00000000-0000-0000-0000-00000000000e";

@@ -63,6 +63,10 @@ export function RegisterForm() {
         <p className="mt-1 text-xs text-muted">{t.auth.passwordRule}</p>
       </div>
       <div><Label htmlFor="confirm">{t.auth.confirmPassword}</Label><Input id="confirm" name="confirm" type="password" autoComplete="new-password" required minLength={8} /></div>
+      <label className="flex cursor-pointer items-start gap-3 text-sm font-semibold">
+        <input type="checkbox" name="age13" required className="mt-0.5 size-5 shrink-0 accent-[var(--primary)]" />
+        <span>{t.auth.age13}</span>
+      </label>
       <Notice state={state} />
       <Submit pending={pending}>{t.auth.registerBtn}</Submit>
       <p className="text-xs text-muted">

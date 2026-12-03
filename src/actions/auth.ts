@@ -21,10 +21,16 @@ export async function loginAction(_: FormState, form: FormData): Promise<FormSta
   const parsed = loginSchema.safeParse({ email: form.get("email"), password: form.get("password") });
   if (!parsed.success) return { error: "invalid_input", fieldErrors: flatten(parsed.error) };
   const supabase = await createClient();
-  const { error } = await supabase.auth.signInWithPassword(parsed.data);
+  const { data: signedIn, error } = await supabase.auth.signInWithPassword(parsed.data);
   if (error) return { error: error.status === 429 ? "rate_limited" : "bad_credentials" };
   revalidatePath("/", "layout");
-  redirect(safeRedirectPath(String(form.get("next") ?? "/")));
+  const next = safeRedirectPath(String(form.get("next") ?? "/"));
+  if (next === "/" && signedIn.user) {
+    // first login after confirming e-mail: show the (skippable) welcome step once
+    const { data: p } = await supabase.from("profiles").select("onboarded_at").eq("id", signedIn.user.id).maybeSingle();
+    if (p && !p.onboarded_at) redirect("/welcome");
+  }
+  redirect(next);
 }
 
 export async function registerAction(_: FormState, form: FormData): Promise<FormState> {
@@ -40,6 +46,8 @@ export async function registerAction(_: FormState, form: FormData): Promise<Form
     const fe = flatten(parsed.error);
     return { error: fe.password ? "weak_password" : fe.confirm ? "password_mismatch" : "invalid_input", fieldErrors: fe };
   }
+  // self-declared minimum age (the Terms say 13+); enforced here, not just by the HTML `required`
+  if (form.get("age13") !== "on") return { error: "age_required", fieldErrors: { age13: ["required"] } };
   const supabase = await createClient();
 
   const { data: setting } = await supabase.from("site_settings").select("value").eq("key", "registration_open").maybeSingle();
@@ -52,14 +60,14 @@ export async function registerAction(_: FormState, form: FormData): Promise<Form
     email: parsed.data.email,
     password: parsed.data.password,
     options: {
-      emailRedirectTo: `${await origin()}/auth/callback`,
-      data: { username: parsed.data.username, display_name: parsed.data.displayName || parsed.data.username },
+      emailRedirectTo: `${await origin()}/auth/callback?next=/welcome`,
+      data: { username: parsed.data.username, display_name: parsed.data.displayName || parsed.data.username, age_confirmed_13: true },
     },
   });
   if (error) return { error: error.status === 429 ? "rate_limited" : error.message.toLowerCase().includes("password") ? "weak_password" : "server" };
   if (!data.session) return { message: "check_email" };
   revalidatePath("/", "layout");
-  redirect("/");
+  redirect("/welcome");
 }
 
 export async function logoutAction() {

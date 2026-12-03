@@ -1,7 +1,7 @@
 export type ErrorCode =
   | "auth_required" | "invalid_input" | "rate_limited" | "forbidden" | "not_found" | "duplicate" | "banned"
   | "closed" | "server" | "not_configured" | "username_taken" | "bad_credentials" | "weak_password"
-  | "password_mismatch" | "own_vote" | "already_voted" | "not_open" | "already_entered" | "last_admin";
+  | "password_mismatch" | "own_vote" | "already_voted" | "not_open" | "already_entered" | "last_admin" | "age_required";
 
 export type ActionResult<T = undefined> =
   | { ok: true; data?: T; message?: string }

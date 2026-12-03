@@ -321,6 +321,7 @@ export const en = {
     loggedOut: "You're logged out.",
     passwordRule: "At least 8 characters.",
     registrationClosed: "Registration is temporarily closed.",
+    age13: "I am at least 13 years old",
     profileMissing: "You are signed in, but your profile was not found. Sign out and try again, or ask the site owner to run the profile backfill SQL.",
   },
   profile: {
@@ -444,6 +445,17 @@ export const en = {
     noData: "Nothing here yet.",
     cannotChangeSelf: "You can't change your own role or suspend yourself.",
   },
+  welcome: {
+    title: "Welcome, {name}!",
+    sub: "Two optional taps to make MEMEKH yours. You can skip everything.",
+    interestsTitle: "What makes you laugh?",
+    interestsHint: "Pick up to 8 topics.",
+    avatarTitle: "Add a profile picture",
+    followTitle: "Creators to follow",
+    followHint: "Follow a few to fill your Following feed.",
+    finish: "Let's go",
+    skip: "Skip for now",
+  },
   notifications: {
     title: "Notifications",
     sub: "What's happening with your memes and followers.",
@@ -527,7 +539,7 @@ export const en = {
     already_voted: "You already voted in this battle.",
     not_open: "This battle isn't open for that right now.",
     last_admin: "You are the only admin. Promote another admin before deleting this account.",
-    already_entered: "You already entered this battle.",
+    age_required: "You must be at least 13 years old to join.",    already_entered: "You already entered this battle.",
   },
   notFoundPage: {
     title: "404: meme not found",
