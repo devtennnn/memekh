@@ -12,7 +12,7 @@ export async function Footer() {
       <KbachDivider className="pt-1 text-lime/80" />
       <div className="mx-auto grid max-w-7xl gap-10 px-4 py-12 sm:px-6 md:grid-cols-[1.5fr_1fr_1fr_1fr]">
         <div className="space-y-3">
-          <div className="[&_span]:!text-cream"><Logo /></div>
+          <Logo className="!text-cream" />
           <p className="max-w-xs text-sm text-cream/70">{t.common.tagline}</p>
           <p className="text-sm text-cream/60">{t.footer.blurb}</p>
         </div>
